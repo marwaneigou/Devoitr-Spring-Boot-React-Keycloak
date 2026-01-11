@@ -17,9 +17,19 @@ spring:
           uri: http://order-service:8082
           predicates:
             - Path=/api/orders/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
   security:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://keycloak:8080/realms/microservices-realm
           jwk-set-uri: http://keycloak:8080/realms/microservices-realm/protocol/openid-connect/certs

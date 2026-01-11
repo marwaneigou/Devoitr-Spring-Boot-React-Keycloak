@@ -24,10 +24,18 @@ public class OrderController {
 
     @GetMapping
     public List<Order> getOrders(@AuthenticationPrincipal Jwt jwt) {
-        // TODO: If Admin, return all. If Client, return own.
-        // For now returning own orders for everyone as a basic impl
-        String userId = jwt.getSubject();
-        return orderRepository.findByOwnerId(userId);
+        boolean isAdmin = false;
+        java.util.Map<String, Object> realmAccess = jwt.getClaim("realm_access");
+        if (realmAccess != null && realmAccess.containsKey("roles")) {
+            java.util.List<String> roles = (java.util.List<String>) realmAccess.get("roles");
+            isAdmin = roles.contains("ADMIN");
+        }
+
+        if (isAdmin) {
+            return orderRepository.findAll();
+        } else {
+            return orderRepository.findByOwnerId(jwt.getSubject());
+        }
     }
 
     @PostMapping

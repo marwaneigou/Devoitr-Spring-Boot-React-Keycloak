@@ -25,14 +25,26 @@ const Orders = ({ token }) => {
                 {orders.map(o => (
                     <div key={o.id} className="bg-white p-4 shadow rounded border-l-4 border-blue-500">
                         <div className="flex justify-between">
-                            <span className="font-bold">Order #{o.id}</span>
+                            <div>
+                                <span className="font-bold">Order #{o.id}</span>
+                                {/* Simple check: If ownerId implies it's not me, or I'm viewing all, show it.
+                                    In real app, pass isAdmin prop to this component. */}
+                                <span className="text-gray-400 text-xs ml-2">({o.ownerId})</span>
+                            </div>
                             <span className={`px-2 py-1 rounded text-sm ${o.status === 'CREATED' ? 'bg-green-100 text-green-800' : 'bg-gray-100'}`}>
                                 {o.status}
                             </span>
                         </div>
                         <div className="mt-2 text-gray-600">
                             <p>Date: {new Date(o.orderDate).toLocaleString()}</p>
-                            <p>Items: {o.items ? o.items.length : 0}</p>
+                            <div className="ml-4 mt-2 text-sm bg-gray-50 p-2 rounded">
+                                <p className="font-bold">Items:</p>
+                                <ul className="list-disc pl-4">
+                                    {o.items && o.items.map((item, idx) => (
+                                        <li key={idx}>Product ID: {item.productId} x {item.quantity} (@ ${item.price})</li>
+                                    ))}
+                                </ul>
+                            </div>
                         </div>
                         <div className="mt-2 text-right">
                             <span className="text-xl font-bold">${o.totalAmount}</span>
